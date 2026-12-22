@@ -464,7 +464,7 @@ private fun MarkBar(vm: ViewerModel, onSign: () -> Unit) {
             item(MarkTool.PEN, Icons.Outlined.Gesture, "Pen")
             item(MarkTool.TEXT, Icons.Outlined.TextFields, "Text")
             item(MarkTool.NOTE, Icons.AutoMirrored.Outlined.StickyNote2, "Note")
-            item(MarkTool.ERASE, Icons.Outlined.AutoFixNormal, "Eraser")
+            item(MarkTool.ERASE, Icons.Outlined.CleaningServices, "Eraser")
         }
     }
 }
