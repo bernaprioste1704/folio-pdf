@@ -1,0 +1,4 @@
+<resources>
+    <color name="splash">#101218</color>
+    <style name="Theme.Folio" parent="android:Theme.Material.NoActionBar" />
+</resources>

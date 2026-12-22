@@ -1,0 +1,9 @@
+<resources>
+    <color name="splash">#F6F7FB</color>
+    <style name="Theme.Folio" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Folio.Start" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_mark</item>
+        <item name="postSplashScreenTheme">@style/Theme.Folio</item>
+    </style>
+</resources>
