@@ -591,7 +591,7 @@ private fun LeaveSheet(vm: ViewerModel, onStay: () -> Unit, onSaveCopy: () -> Un
         SheetButton(if (new) "Save to phone" else "Save a copy", onClick = onSaveCopy)
         Spacer(Modifier.height(10.dp))
         val wide = Modifier.fillMaxWidth().height(52.dp)
-        if (new) OutlinedButton({ vm.flush(); onExit() }, wide) { Text("Keep in Folio only") }
+        if (new) OutlinedButton({ onStay(); vm.keep(onExit) }, wide) { Text("Keep in Folio only") }
         else if (vm.canOverwrite) OutlinedButton({ onStay(); vm.overwrite(onExit) }, wide) { Text("Overwrite the original") }
         Spacer(Modifier.height(6.dp))
         TextButton({ if (new) vm.deleteDocument() else vm.discard(); onExit() }, wide) { Text(if (new) "Delete" else "Discard changes", color = MaterialTheme.colorScheme.error) }

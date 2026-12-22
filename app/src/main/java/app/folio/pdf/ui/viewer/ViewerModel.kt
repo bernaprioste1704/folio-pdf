@@ -134,6 +134,8 @@ class ViewerModel(app: Application, val id: String) : AndroidViewModel(app), Can
                 phase = Phase.NeedsPassword(password != null)
             } catch (e: Exception) {
                 phase = Phase.Failed(explain(e))
+                // Never opened, so there is nothing worth listing under Files.
+                if (e is UnreadablePdfException && entry?.pages == 0) library.remove(id)
             }
         }
     }
@@ -586,6 +588,9 @@ class ViewerModel(app: Application, val id: String) : AndroidViewModel(app), Can
 
     /** The file moved from the edits folder to its place; point the reader at it. */
     private suspend fun reopenQuietly() = show(withContext(Dispatchers.IO) { PdfReader.open(folio, session.current, Passwords[session.current]) })
+
+    /** Leaves the document in Folio, once everything drawn has been written into it. */
+    fun keep(done: () -> Unit) = run("Saving") { settled(); if (pending.isEmpty()) done() }
 
     fun discard() { pending.clear(); placing = null; folio.scope.launch(Dispatchers.IO) { revert() } }
 

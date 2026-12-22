@@ -138,6 +138,9 @@ class EngineTest {
         assertFalse(f("o.pdf").exists())
         PageOps.extract(src, f("o.pdf"), "dono", listOf(0))
         assertEquals("still opens without a password", 1, texts(f("o.pdf")).size)
+        assertThrows("still restricted for everyone else", RestrictedPdfException::class.java) {
+            AnnotOps.add(f("o.pdf"), f("p.pdf"), null, listOf(Mark.Note(0, Pt(9f, 9f), "x")))
+        }
     }
 
     // --- pages ---
@@ -248,5 +251,20 @@ class EngineTest {
             }
         }
     }
-}
 
+    @Test fun longDocumentsOpenQuickly() {
+        val file = Samples.text(f("long.pdf"), 1500)
+        var t = System.nanoTime()
+        fun lap() = ((System.nanoTime() - t) / 1_000_000).also { t = System.nanoTime() }
+        reader(file).use { r ->
+            val open = lap(); r.renderPage(1400, 1080); val draw = lap()
+            for (p in 0 until r.pageCount) r.search(p, "Página 1499")
+            val search = lap()
+            PdfEdit.read(file, null) { AnnotOps.list(it); FormOps.list(it) }
+            val facts = lap()
+            AnnotOps.add(file, f("o.pdf"), null, listOf(Mark.Note(3, Pt(9f, 9f), "x")))
+            println("LONG open=$open draw=$draw search=$search facts=$facts edit=${lap()}")
+            assertTrue("open took $open ms", open < 1500)
+        }
+    }
+}

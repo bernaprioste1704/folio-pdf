@@ -54,7 +54,8 @@ object PdfEdit {
             val result = block(doc)
             if (doc.isEncrypted) {
                 val opensBlank = !password.isNullOrEmpty() && opensWithoutPassword(input)
-                val permissions = AccessPermission(doc.currentAccessPermission.permissionBytes)
+                // What the file grants others, not what the owner password granted us.
+                val permissions = AccessPermission(doc.encryption.permissions)
                 protect(doc, password.orEmpty(), if (opensBlank) "" else password.orEmpty(), permissions)
             }
             save(doc, output)

@@ -23,6 +23,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
+/** A flick keeps gliding even when the phone's animations are turned off, as in every scrolling list. */
+private object Gliding : androidx.compose.ui.MotionDurationScale { override val scaleFactor = 1f }
+
 /** What part of the document is on screen, and the sums between screen and page positions. */
 @Stable
 class ViewerState(private var firstPage: Int) {
@@ -87,7 +90,7 @@ class ViewerState(private var firstPage: Int) {
     fun fling(scope: CoroutineScope, density: Density, vx: Float, vy: Float) {
         stop()
         val decay = splineBasedDecay<Float>(density)
-        motion = scope.launch {
+        motion = scope.launch(Gliding) {
             coroutineScope {
                 launch { var last = 0f; AnimationState(0f, vx).animateDecay(decay) { if (!panBy(value - last, 0f) && value != last) cancelAnimation(); last = value } }
                 launch { var last = 0f; AnimationState(0f, vy).animateDecay(decay) { if (!panBy(0f, value - last) && value != last) cancelAnimation(); last = value } }
