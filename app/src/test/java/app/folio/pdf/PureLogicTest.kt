@@ -57,3 +57,45 @@ class PureLogicTest {
         assertEquals(a.toPdf(12f, 34f), b.toPdf(12f, 34f))
     }
 }
+
+class ViewerStateTest {
+    private val a4 = app.folio.pdf.pdf.PageSize(600f, 800f)
+    private fun state() = app.folio.pdf.ui.viewer.ViewerState(0).apply {
+        arrange(List(10) { a4 }, androidx.compose.ui.unit.IntSize(1200, 2000), 10f, 100f, 50f)
+    }
+
+    @Test fun screenAndPagePositionsAgreeAtAnyZoom() {
+        val s = state()
+        s.goToPage(4)
+        assertEquals(4, s.currentPage)
+        s.zoomTo(3f, androidx.compose.ui.geometry.Offset(700f, 900f))
+        val at = androidx.compose.ui.geometry.Offset(500f, 600f)
+        val (page, pt) = s.toPage(at)!!
+        val back = s.toScreen(page, pt)
+        assertEquals(at.x, back.x, .1f); assertEquals(at.y, back.y, .1f)
+    }
+
+    @Test fun zoomKeepsTheSpotUnderTheFingers() {
+        val s = state().apply { goToPage(3) }
+        val at = androidx.compose.ui.geometry.Offset(400f, 1000f)
+        val before = s.toPage(at)!!
+        s.zoomTo(4f, at)
+        val after = s.toPage(at)!!
+        assertEquals(before.first, after.first)
+        assertEquals(before.second.x, after.second.x, .1f); assertEquals(before.second.y, after.second.y, .1f)
+    }
+
+    @Test fun turningThePhoneKeepsThePage() {
+        val s = state().apply { goToPage(6) }
+        s.arrange(List(10) { a4 }, androidx.compose.ui.unit.IntSize(2000, 1200), 10f, 100f, 50f)
+        assertEquals(6, s.currentPage)
+        s.arrange(List(2) { a4 }, androidx.compose.ui.unit.IntSize(1200, 2000), 10f, 100f, 50f)
+        assertEquals(1, s.currentPage)
+    }
+
+    @Test fun cannotScrollPastTheEnds() {
+        val s = state()
+        s.panBy(-500f, -500f); assertEquals(0f, s.y); assertEquals(0f, s.x)
+        s.panBy(0f, 1e9f); assertEquals(9, s.currentPage)
+    }
+}
